@@ -19,8 +19,26 @@ The tool is activated through the object named Driver.
 The constructor is defined as follows:
 
 ```php
-Driver($config)
+Driver($config, $httponly, $secure, $samesite)
 ```
+
+|Argument|Type|Mandatory|Default|Description|
+|:------:|:--:|:-------:|:-----:|:----------|
+|config|Array/JSON File|Yes|None|Contains the configuration data for the navigation.|
+|httponly|Boolean|No|true|Sets the setting, if possible, of the *session.cookie_httponly* directive.|
+|secure|Boolean|No|Null|Sets the setting, if possible, of the *session.cookie_secure* directive.|
+|samesite|String|No|"Lax"|Sets the setting, if possible, of the *session.cookie_samesite* directive.|
+
+The `secure` argument, if null, will get `true` if the `$_SERVER["HTTPS"]` attribute is set.
+
+For the arguments that control cookie directives, see:
+
+- [https://www.php.net/manual/en/function.setcookie.php](https://www.php.net/manual/en/function.setcookie.php)
+- [https://www.php.net/manual/en/function.ini-set.php](https://www.php.net/manual/en/function.ini-set.php)
+- [https://www.php.net/manual/en/function.ini-get.php](https://www.php.net/manual/en/function.ini-get.php)
+- [https://www.php.net/manual/en/ini.list.php](https://www.php.net/manual/en/ini.list.php)
+- [https://www.php.net/manual/en/reserved.variables.server.php](https://www.php.net/manual/en/reserved.variables.server.php)
+- [https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie/SameSite](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie/SameSite)
 
 The `config` argument contains the configuration data for the navigation. This data can be in the form of an array or contained in a JSON file. Therefore, accepted argument types are a list of data (array) or the address of a JSON file (string).
 
@@ -40,6 +58,7 @@ Below are configuration examples in array and JSON formats:
 	},
 	"LOG": {
 		"GATEWAY": "content/login.php",
+		"EXIT":    "content/exit.php",
 		"DATA":    ["usr", "pwd"],
 		"LOGIN":   "credentialChecker",
 		"ALLOW":   "accessChecker",
@@ -64,6 +83,7 @@ $config = array(
 	),
 	"LOG"   => array(
 		"GATEWAY" => "content/login.php",
+		"EXIT"    => "content/exit.php",
 		"DATA"    => ["usr", "pwd"],
 		"LOGIN"   => "credentialChecker",
 		"ALLOW"   => "accessChecker",
@@ -72,6 +92,8 @@ $config = array(
 	)
 );
 ```
+
+It is recommended that the builder be called before sending any kind of information to the browser.
 
 ## Configuration Data
 
@@ -84,6 +106,7 @@ Configuration data has the following properties:
 |[ID](#id)|-|Array/Object|No|Contains the list of paths to application files defined from identifiers.|
 |[LOG](#log)|-|Array/Object|Yes|Informs if the application will require authentication.|
 |LOG|[GATEWAY](#log-gateway)|String|No|Sets the authentication page path.|
+|LOG|[EXIT](#log-exit)|String|No|Sets the exit page path.|
 |LOG|[DATA](#log-data)|Array|No|Informs the list of data that will be submitted in authentication.|
 |LOG|[LOGIN](#log-login)|String|No|Name of the function that will receive the authentication data and return the result.|
 |LOG|[ALLOW](#log-allow)|String|Yes|Name of the function that will check the user's access to the given route.|
@@ -137,6 +160,12 @@ If not set or null, the navigation will not require authentication, otherwise, t
 The GATEWAY attribute will define the path of the file corresponding to the authentication page, where the user will inform his credentials for checking.
 
 The [path](#path) section demonstrates which situations lead to the authentication page.
+
+#### LOG-EXIT
+
+The EXIT attribute will define the path of the session termination file, where the user can be informed about the procedure result.
+
+The [path](#path) section demonstrates which situations lead to the session end page.
 
 #### LOG-DATA
 
@@ -299,11 +328,13 @@ The following data will be stored by the tool and can be observed through the [d
 |DATE|String|Records the authentication date and time.|
 |HASH|String|Registers the session identifier.|
 |LOG|Array|Logs browsing history.|
+|LAST|Array|Packs the information from the last record of the browsing history (LOG).|
 
 As for the browsing history (LOG key), the following information will be recorded in the order of occurrence (from oldest to newest) when the [path](#path) method is called:
 
 |Key|Type|Description|
 |:-:|:--:|:----------|
+|ITEM|Integer|Informs the sequential identifier of the request history.|
 |INFO|String|Logs the textual value of the [status](#status).|
 |ID|String|Registers the id provided in the URL.|
 |PAGE|String|Records the required path, if any.|
@@ -320,6 +351,10 @@ As for the browsing history (LOG key), the following information will be recorde
 The tool does not guarantee the security of the data contained in the server, this task is for the programmer.
 
 It is up to the tool to indicate the route to the page to be accessed according to the defined configuration and the rules described.
+
+Some cookie directives can be set by the [builder](#constructor), which also starts the session.
+
+The session identifier is regenerated on each request, do not use it to compare information.
 
 ### Basic Usage
 
@@ -352,8 +387,13 @@ Versioning is defined by three integers separated by dots with the following def
 
 ### Versions
 
-Version|Description|
-|:----:|:----------|
-|v1.0.0|Initial release.|
+#### v1.0.0
 
+- Initial release.
 
+#### v1.1.0
+
+- Added cookie configuration through the builder;
+- Added mandatory log out file (EXIT) to configuration data when requiring restricted access;
+- Added LAST key in debug data to indicate last request information; and
+- Addition of the ITEM key in the request records to indicate its sequential identifier.
