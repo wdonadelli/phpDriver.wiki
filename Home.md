@@ -27,7 +27,7 @@ Driver($config, $httponly, $secure, $samesite)
 |config|Array/JSON File|Yes|None|Contains the configuration data for the navigation.|
 |httponly|Boolean|No|true|Sets the setting, if possible, of the *session.cookie_httponly* directive.|
 |secure|Boolean|No|Null|Sets the setting, if possible, of the *session.cookie_secure* directive.|
-|samesite|String|No|"Lax"|Sets the setting, if possible, of the *session.cookie_samesite* directive.|
+|samesite|String|No|Lax|Sets the setting, if possible, of the *session.cookie_samesite* directive.|
 
 The `secure` argument, if null, will get `true` if the `$_SERVER["HTTPS"]` attribute is set.
 
@@ -92,8 +92,6 @@ $config = array(
 	)
 );
 ```
-
-It is recommended that the builder be called before sending any kind of information to the browser.
 
 ## Configuration Data
 
@@ -315,9 +313,11 @@ The method has an argument (`$print`) which, if true, will print the returned da
 
 ## Session
 
-The PHP session will be started by the **Driver** constructor, if not already defined, and the data stored by the tool during requests will be cleared in [status](#status) 7 and 8 cases.
+The PHP session will be started by the **Driver** constructor, if not already defined, and the data stored by the tool during requests will be cleared in [status](#status) 7 and 8 cases (session will be destroyed in these situations).
 
-The data stored by the tool in the `$_SESSION` variable will be registered in the `__DRIVER__` key, whose manipulation is not recommended. Only this key will be deleted in the cases mentioned above (status 7 and 8). Other data may be stored, if necessary, in other keys.
+It is recommended that the builder be called before sending any kind of information to the browser.
+
+The data stored by the tool in the `$_SESSION` variable will be registered in the `__DRIVER__` key, whose manipulation is not recommended. Other information may be registered in other keys while the session is active.
 
 The following data will be stored by the tool and can be observed through the [debug](#debug) method:
 
@@ -387,13 +387,14 @@ Versioning is defined by three integers separated by dots with the following def
 
 ### Versions
 
-#### v1.0.0
-
-- Initial release.
-
 #### v1.1.0
 
 - Added cookie configuration through the builder;
 - Added mandatory log out file (EXIT) to configuration data when requiring restricted access;
+- Session is now destroyed with user exit or timeout.
 - Added LAST key in debug data to indicate last request information; and
 - Addition of the ITEM key in the request records to indicate its sequential identifier.
+
+#### v1.0.0
+
+- Initial release.
