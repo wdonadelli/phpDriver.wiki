@@ -19,7 +19,7 @@ The tool is activated through the object named Driver.
 The constructor is defined as follows:
 
 ```php
-Driver($config, $httponly, $secure, $samesite)
+Driver($config, $httponly, $secure, $samesite, $lifetime)
 ```
 
 |Argument|Type|Mandatory|Default|Description|
@@ -28,8 +28,11 @@ Driver($config, $httponly, $secure, $samesite)
 |httponly|Boolean|No|true|Sets the setting, if possible, of the *session.cookie_httponly* directive.|
 |secure|Boolean|No|Null|Sets the setting, if possible, of the *session.cookie_secure* directive.|
 |samesite|String|No|Lax|Sets the setting, if possible, of the *session.cookie_samesite* directive.|
+|lifetime|Integer|No|0|Sets the setting, if possible, of the *session.cookie_lifetime* directive.|
 
-The `secure` argument, if null, will get `true` if the `$_SERVER["HTTPS"]` attribute is set.
+It is recommended that the builder be called before sending any kind of information to the browser.
+
+The `secure` argument, if different from the boolean type, will be true if the `$_SERVER["HTTPS"]` attribute is set, otherwise false.
 
 For the arguments that control cookie directives, see:
 
