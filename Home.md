@@ -318,8 +318,6 @@ The method has an argument (`$print`) which, if true, will print the returned da
 
 The PHP session will be started by the **Driver** constructor, if not already defined, and the data stored by the tool during requests will be cleared in [status](#status) 7 and 8 cases (session will be destroyed in these situations).
 
-It is recommended that the builder be called before sending any kind of information to the browser.
-
 The data stored by the tool in the `$_SESSION` variable will be registered in the `__DRIVER__` key, whose manipulation is not recommended. Other information may be registered in other keys while the session is active.
 
 The following data will be stored by the tool and can be observed through the [debug](#debug) method:
