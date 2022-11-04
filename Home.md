@@ -19,31 +19,16 @@ The tool is activated through the object named Driver.
 The constructor is defined as follows:
 
 ```php
-Driver($config, $httponly, $secure, $samesite, $lifetime)
+Driver($config)
 ```
 
 |Argument|Type|Mandatory|Default|Description|
 |:------:|:--:|:-------:|:-----:|:----------|
 |config|Array/JSON File|Yes|None|Contains the configuration data for the navigation.|
-|httponly|Boolean|No|true|Sets the setting, if possible, of the *session.cookie_httponly* directive.|
-|secure|Boolean|No|Null|Sets the setting, if possible, of the *session.cookie_secure* directive.|
-|samesite|String|No|Lax|Sets the setting, if possible, of the *session.cookie_samesite* directive.|
-|lifetime|Integer|No|0|Sets the setting, if possible, of the *session.cookie_lifetime* directive.|
 
 It is recommended that the builder be called before sending any kind of information to the browser.
 
-The `secure` argument, if different from the boolean type, will be true if the `$_SERVER["HTTPS"]` attribute is set, otherwise false.
-
-For the arguments that control cookie directives, see:
-
-- [https://www.php.net/manual/en/function.setcookie.php](https://www.php.net/manual/en/function.setcookie.php)
-- [https://www.php.net/manual/en/function.ini-set.php](https://www.php.net/manual/en/function.ini-set.php)
-- [https://www.php.net/manual/en/function.ini-get.php](https://www.php.net/manual/en/function.ini-get.php)
-- [https://www.php.net/manual/en/ini.list.php](https://www.php.net/manual/en/ini.list.php)
-- [https://www.php.net/manual/en/reserved.variables.server.php](https://www.php.net/manual/en/reserved.variables.server.php)
-- [https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie/SameSite](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie/SameSite)
-
-The `config` argument contains the configuration data for the navigation. This data can be in the form of an array or contained in a JSON file. Therefore, accepted argument types are a list of data (array) or the address of a JSON file (string).
+The `config` argument can be in the form of an array or contained in a JSON file. Therefore, accepted argument types are a list of data (array) or the address of a JSON file (string).
 
 Below are configuration examples in array and JSON formats:
 
@@ -113,8 +98,16 @@ Configuration data has the following properties:
 |LOG|[ALLOW](#log-allow)|String|Yes|Name of the function that will check the user's access to the given route.|
 |LOG|[LOAD](#log-load)|String|Yes|Route redirector function name.|
 |LOG|[TIME](#log-time)|Integer|Yes|Information in seconds about the maximum time allowed between navigations.|
+|[COOKIES](#cookies)|-|Array/Object|Yes|Defines cookie policy settings.|
+|COOKIES|[HTTPONLY](#cookies-httponly)|Boolean|Yes|Sets the [session.cookie_httponly](https://www.php.net/manual/en/session.configuration.php#ini.session.cookie-httponly) directive setting.|
+|COOKIES|[SECURE](#cookies-secure)|Boolean|Yes|Sets the [session.cookie_secure](https://www.php.net/manual/en/session.configuration.php#ini.session.cookie-secure) directive setting.|
+|COOKIES|[SAMESITE](#cookies-samesite)|String|Yes|Sets the [session.cookie_samesite](https://www.php.net/manual/en/session.configuration.php#ini.session.cookie-samesite) directive setting.|
+|COOKIES|[LIFETIME](#cookies-lifetime)|Integer|Yes|Sets the [session.cookie_lifetime](https://www.php.net/manual/en/session.configuration.php#ini.session.cookie-lifetime) directive setting.|
+|COOKIES|[PATH](#cookies-path)|String|Yes|Sets the [session.cookie_path](https://www.php.net/manual/en/session.configuration.php#ini.session.cookie-path) directive setting.|
+|COOKIES|[DOMAIN](#cookies-domain)|String|Yes|Sets the [session.cookie_domain](https://www.php.net/manual/en/session.configuration.php#ini.session.cookie-domain) directive setting.|
 
-Optional keys, when unnecessary, must be set to null.
+
+<s>Optional keys, when unnecessary, must be set to null.</s> (_Not applicable as of v1.1.0._)
 
 ### CHECK
 
@@ -123,8 +116,6 @@ By default, the tool will check the configuration data each time the builder is 
 When the CHECK attribute is set to false, verification of configuration data is not done by the constructor, saving processing. Otherwise, verification will be performed.
 
 During the construction process, it is advisable to leave it on to examine any mistakes in the configuration, and it can be turned off later to speed up loading.
-
-**When set to false, the other optional keys, if not used, must be set to** `null`.
 
 ### HOME
 
@@ -154,7 +145,7 @@ The [path](#path) section demonstrates which situations lead to the page defined
 
 The LOG attribute will define the need for authentication to perform the navigation.
 
-If not set or null, the navigation will not require authentication, otherwise, the parameters to allow its control must be informed.
+If not set, the navigation will not require authentication, otherwise, the parameters to allow its control must be informed.
 
 #### LOG-GATEWAY
 
@@ -235,9 +226,53 @@ The [path](#path) section demonstrates the routes to follow after executing this
 
 #### LOG-TIME
 
-The TIME attribute (optional) must inform the time, in seconds, that each request can remain active.
+The TIME attribute (optional) must inform the time, in seconds and greater than zero, that each request can remain active.
 
-When the time is extrapolated, when navigating to another route, the session will be terminated and a new authentication will be required. The [path](#path) section demonstrates the route in this situation, if defined.
+When the time is extrapolated, when navigating to another route, the session will be terminated and a new authentication will be required.
+
+The [path](#path) section demonstrates the route in this situation, if defined.
+
+### COOKIES
+
+The COOKIES attribute (optional) will define the directives for setting cookies.
+
+If not defined, the settings will be assigned by the tool according to each policy.
+
+#### COOKIES-HTTPONLY
+
+The HTTPONLY attribute (optional) defines whether cookies can only be accessed through the HTTP protocol (no JavaScript access).
+
+The default value is `true`.
+
+#### COOKIES-SECURE
+
+The SECURE attribute (optional) informs whether cookies should only be sent over secure connections (HTTPS).
+
+By default, if not set, the value will be `true` if the `$_SERVER["HTTPS"]` attribute is set, otherwise `false`.
+
+#### COOKIES-SAMESITE
+
+The SAMESITE attribute (optional) controls the sending of the cookie between domains (see [https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie/SameSite](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie/SameSite)).
+
+Possible values are _lax_ (default), _strict_ or _none_.
+
+#### COOKIES-LIFETIME
+
+The LIFETIME attribute (optional) defines the lifetime of the cookie.
+
+The default value is zero.
+
+#### COOKIES-PATH
+
+The PATH attribute (optional) defines the path where the information is stored.
+
+The default value is the one defined by the PHP configuration.
+
+#### COOKIES-DOMAIN
+
+The DOMAIN attribute (optional) defines the domain of the cookie.
+
+The default value is the one defined by the PHP configuration.
 
 ## Methods
 
@@ -268,6 +303,11 @@ When not requiring authentication, the following behavior will be observed:
 status($text)
 ```
 
+|Argument|Type|Mandatory|Default|Description|
+|:------:|:--:|:-------:|:-----:|:----------|
+|text|Boolean|No|false|Defines whether the return will be in text form.|
+
+
 The method returns the status identifier (integer) or its textual counterpart (string) as shown in the table below:
 
 |Numerical ID|Text Value|Description|
@@ -285,8 +325,6 @@ The method returns the status identifier (integer) or its textual counterpart (s
 
 The status (values 1 to 9) is set after the [path](#path) method is called.
 
-The method has an optional argument (`$text`) which, if true, will return the textual value in place of the numeric value.
-
 ### version
 
 ```php
@@ -300,9 +338,11 @@ The method returns the [version](#versioning) of the tool.
 json($print)
 ```
 
-The method returns the configuration used to define the route (array).
+|Argument|Type|Mandatory|Default|Description|
+|:------:|:--:|:-------:|:-----:|:----------|
+|print|Boolean|No|false|Defines whether the configuration, in JSON format, should be displayed on the screen.|
 
-The method has an argument (`$print`) which, if true, will print the configuration used in JSON format on the screen.
+The method returns the configuration used to define the route (array).
 
 ### debug
 
@@ -310,9 +350,11 @@ The method has an argument (`$print`) which, if true, will print the configurati
 debug($print)
 ```
 
-The method returns the [session](#session) data stored by the tool during requests (array).
+|Argument|Type|Mandatory|Default|Description|
+|:------:|:--:|:-------:|:-----:|:----------|
+|print|Boolean|No|false|Defines whether to display session data on the screen.|
 
-The method has an argument (`$print`) which, if true, will print the returned data on the screen.
+The method returns the [session](#session) data stored by the tool during requests (array).
 
 ## Session
 
@@ -353,7 +395,7 @@ The tool does not guarantee the security of the data contained in the server, th
 
 It is up to the tool to indicate the route to the page to be accessed according to the defined configuration and the rules described.
 
-Some cookie directives can be set by the [builder](#constructor), which also starts the session.
+Use the configuration framework to define some criteria involving cookies.
 
 The session identifier is regenerated on each request, do not use it to compare information.
 
@@ -388,9 +430,9 @@ Versioning is defined by three integers separated by dots with the following def
 
 ### Versions
 
-#### v1.1.0
+#### v1.1.0 (In progress...)
 
-- Added cookie configuration through the builder;
+- Possibility to define cookie directives through the configuration framework;
 - Added mandatory log out file (EXIT) to configuration data when requiring restricted access;
 - Session is now destroyed with user exit or timeout.
 - Added LAST key in debug data to indicate last request information; and
