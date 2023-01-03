@@ -430,7 +430,7 @@ Versioning is defined by three integers separated by dots with the following def
 
 ### Versions
 
-#### v1.1.0 (In progress...)
+#### v1.1.0 (2023-01-03)
 
 - Possibility to define cookie directives through the configuration framework;
 - Added mandatory log out file (EXIT) to configuration data when requiring restricted access;
